@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0]
+
 ### Added
-- 新增显式 `query_mode="current"`，适配官方 aa3bd50 的包装查询响应；保留默认 legacy 查询及原有 float 字段，补充精确金额文本、Unix 时间和元数据。
+- 对齐官方网关 v1.24.4（`8a91be6`）的包装查询响应，保留原有 float 字段并补充精确金额文本、Unix 时间和元数据。
+
+### Changed
+- Python 最低版本提高到 3.10，CI 覆盖 3.10–3.14，并在各版本校验构建和 wheel 安装。
+- `query_mode` 默认改为 `current`。使用 v1.24.0 之前的旧查询路由时，需显式配置 `legacy`。
+- 移除包级 `TimeoutError` 别名。SDK 超时仍使用 `RequestTimeoutError`。
 
 ### Fixed
 - 对齐网关 JSON float64 数值签名与数值汇率文本格式；畸形签名安全拒绝。
@@ -22,6 +29,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 补充实际 Go 签名黄金样本、新旧查询、失败/重试与真实框架回调应答测试。
 - 待选查询测试和说明对齐上游实际返回的 "0"，另行覆盖空串兼容响应。
 - 明确指纹访问、同订单号重建、回调通知和零金额支持限制；本阶段不宣称全部接口、链上付款或生产验收完成。
+
+### v0.4.0 迁移指南
+
+**Python 版本**
+
+```bash
+# 改前：Python 3.7–3.9 环境固定使用 0.3.15
+python3.9 -m pip install "bepusdt==0.3.15"
+# 改后：用 Python 3.10 或更高版本安装 0.4.0
+python3.10 -m pip install "bepusdt==0.4.0"
+```
+
+**旧网关查询**
+
+```python
+# 改前：0.3.15 默认走旧 GET 路由
+client = BEpusdtClient(api_url, api_token)
+# 改后：旧网关显式走 legacy；v1.24.4 使用新的默认配置
+client = BEpusdtClient(api_url, api_token, query_mode="legacy")
+```
+
+**超时异常**
+
+```python
+# 改前
+from bepusdt import TimeoutError
+# except TimeoutError:
+
+# 改后
+from bepusdt import RequestTimeoutError
+# except RequestTimeoutError:
+```
+
+如果原来使用 `from bepusdt import *`，升级后 `except TimeoutError:` 会匹配
+Python 内置异常，无法捕获 SDK 的请求超时。请显式导入并捕获 `RequestTimeoutError`。
 
 ## [0.3.15] - 2026-06-16
 

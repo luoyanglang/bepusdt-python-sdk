@@ -13,16 +13,10 @@ from .exceptions import (
 )
 from .models import Order, OrderStatus, TradeType
 
-# 向后兼容别名，下个 major 版本移除
-TimeoutError = RequestTimeoutError
-
 try:
     from ._version import version as __version__
 except ImportError:
-    try:
-        from importlib.metadata import PackageNotFoundError, version
-    except ImportError:  # pragma: no cover - Python < 3.8
-        from importlib_metadata import PackageNotFoundError, version  # type: ignore
+    from importlib.metadata import PackageNotFoundError, version
 
     try:
         __version__ = version("bepusdt")
@@ -38,7 +32,6 @@ __all__ = [
     "APIError",
     "NetworkError",
     "RequestTimeoutError",
-    "TimeoutError",
     "ServerError",
     "ClientError",
     "ValidationError",

@@ -1,13 +1,15 @@
 [build-system]
-requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+requires = ["setuptools>=77", "wheel", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bepusdt"
-dynamic = ["version", "license"]
+dynamic = ["version"]
 description = "BEpusdt 支付网关 Python SDK - 支持 USDT/TRX/USDC 多链支付"
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "luoyanglang", email = "luoyanglang@users.noreply.github.com"}
 ]
@@ -17,15 +19,13 @@ classifiers = [
     "Intended Audience :: Developers",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "importlib-metadata>=4.6; python_version < '3.8'",
     "requests>=2.25.0",
 ]
 
@@ -52,7 +52,7 @@ Repository = "https://github.com/luoyanglang/bepusdt-python-sdk"
 Issues = "https://github.com/luoyanglang/bepusdt-python-sdk/issues"
 
 [tool.setuptools_scm]
-write_to = "bepusdt/_version.py"
+version_file = "bepusdt/_version.py"
 
 [tool.setuptools.packages.find]
 include = ["bepusdt*"]
@@ -60,10 +60,10 @@ exclude = ["tests*", "examples*"]
 
 [tool.black]
 line-length = 120
-target-version = ['py37', 'py38', 'py39', 'py310', 'py311']
+target-version = ['py310']
 
 [tool.mypy]
-python_version = "3.7"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = false

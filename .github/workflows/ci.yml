@@ -18,15 +18,18 @@ jobs:
       fail-fast: false
       matrix:
         python-version:
-          - "3.8"
-          - "3.9"
           - "3.10"
           - "3.11"
           - "3.12"
+          - "3.13"
+          - "3.14"
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -37,6 +40,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
+          python -m pip install twine
 
       - name: Check formatting
         run: python -m black --check bepusdt tests examples
@@ -46,3 +50,32 @@ jobs:
 
       - name: Test
         run: python -m pytest tests
+
+      - name: Build and check distribution packages
+        run: |
+          git describe --tags --match 'v[0-9]*' --abbrev=0
+          python -m build
+          python -m twine check dist/*
+
+      - name: Verify installed wheel outside the checkout
+        run: |
+          wheel=( "$PWD"/dist/*.whl )
+          test "${#wheel[@]}" -eq 1
+          smoke_dir=$(mktemp -d "$RUNNER_TEMP/bepusdt-wheel.XXXXXX")
+          python -m venv "$smoke_dir/venv"
+          "$smoke_dir/venv/bin/python" -m pip install "${wheel[0]}"
+          cd "$smoke_dir"
+          "$smoke_dir/venv/bin/python" -I - <<'PY'
+          from importlib.metadata import version
+          from pathlib import Path
+          from sysconfig import get_path
+
+          import bepusdt
+
+          package_path = Path(bepusdt.__file__).resolve()
+          assert package_path.is_relative_to(Path(get_path("purelib")).resolve()), package_path
+          installed_version = version("bepusdt")
+          assert bepusdt.__version__ == installed_version, (bepusdt.__version__, installed_version)
+          assert not installed_version.startswith("0.1.dev"), installed_version
+          print(installed_version, package_path)
+          PY

@@ -13,11 +13,10 @@ pip install bepusdt[qrcode]
 
 ## 兼容性
 
-- 历史旧模式基线 f4bdee1 / v1.23.6；显式 current 模式对照官方 aa3bd50。
-- 本阶段覆盖商户创建/查询/取消与验签，收银台新增接口留待后续；完整支持表见 [README](../README.md#-兼容性)。本批验证为离线契约测试，不是链上付款或浏览器验收。
+- 默认 `current` 模式适用官方网关 v1.24.4（`8a91be6`）中的 SDK 自建商户订单。v1.24.0 之前仍提供旧查询路由的网关需显式配置 `legacy`，历史基线为 v1.23.6（`f4bdee1`）。
+- 支持商户创建、查询、取消和本地回调验签。完整支持边界见 [README](../README.md#-兼容性)。
 - 请求金额仍使用 int/float，上游 JSON 解码为 float64；超过其精度的整数或小数不能保持原始请求精度。金额文本属性保留的是响应值，不是上游不存在的任意精度请求协议。
-- SDK 包 metadata 仍允许 Python 3.7+；当前 CI 持续验证 Python 3.8 至
-  3.12。
+- SDK 要求 Python 3.10 或更高版本，CI 矩阵为 3.10–3.14。
 
 ## 初始化客户端
 
@@ -41,11 +40,11 @@ client = BEpusdtClient(
 - `timeout` (int | float, 可选): 请求超时时间，必须为正数，默认 30 秒
 - `max_retries` (int, 可选): 最大重试次数，必须为非负整数，默认 3 次
 - `retry_delay` (int | float, 可选): 初始重试延迟（秒），必须为非负数字，默认 1.0 秒（指数退避：1s, 2s, 4s）
-- `query_mode` (str, 仅关键字): `legacy`（默认旧 GET）或 `current`（新版 POST Info）；无自动探测/回退。
+- `query_mode` (str, 仅关键字): `current`（默认，POST Info）或 `legacy`（旧 GET）；无自动探测或回退。
 
 **重试机制：**
 - 网络连接失败 (`NetworkError`) - 自动重试
-- 请求超时 (`RequestTimeoutError` / `TimeoutError`) - 自动重试
+- 请求超时 (`RequestTimeoutError`) - 自动重试
 - 服务器错误 5xx (`ServerError`) - 自动重试
 - 客户端错误 4xx (`ClientError`) - 不重试
 - 业务错误、响应解析失败、参数验证失败 (`APIError` / `ValidationError`) - 不重试
@@ -305,11 +304,11 @@ SDK 基础异常类，所有其他异常的父类。
 - 连接被拒绝
 - 网络不可达
 
-### RequestTimeoutError / TimeoutError
+### RequestTimeoutError
 
 请求超时（可重试）。
 
-`TimeoutError` 是 `RequestTimeoutError` 的向后兼容别名。
+通过 `from bepusdt import RequestTimeoutError` 导入。0.4.0 移除了包级 `TimeoutError` 别名。
 
 **使用场景：**
 - 连接超时

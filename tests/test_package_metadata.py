@@ -50,6 +50,13 @@ def test_build_uses_setuptools_scm_version(tmp_path):
     assert "License classifiers are deprecated" not in result.stderr
 
     parsed_metadata = Parser().parsestr(metadata)
-    assert parsed_metadata["License"] == "MIT"
+    assert parsed_metadata["Requires-Python"] == ">=3.10"
+    assert parsed_metadata["License-Expression"] == "MIT"
     assert "LICENSE" in parsed_metadata.get_all("License-File", [])
-    assert "License :: OSI Approved :: MIT License" not in parsed_metadata.get_all("Classifier", [])
+    classifiers = parsed_metadata.get_all("Classifier", [])
+    assert "License :: OSI Approved :: MIT License" not in classifiers
+    assert {item for item in classifiers if item.startswith("Programming Language :: Python :: 3.")} == {
+        f"Programming Language :: Python :: 3.{minor}" for minor in range(10, 15)
+    }
+    dependencies = parsed_metadata.get_all("Requires-Dist", [])
+    assert not any(requirement.startswith("importlib-metadata") for requirement in dependencies)
