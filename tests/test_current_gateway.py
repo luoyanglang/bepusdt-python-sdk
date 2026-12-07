@@ -64,8 +64,20 @@ def test_explicit_current_mapping_and_clock():
     assert order.trade_url.endswith("fixture-trade")
 
 
-def test_default_remains_legacy():
+def test_default_queries_current_info():
     sdk = BEpusdtClient("https://gateway.example", "fixture-token")
+    assert sdk.query_mode == "current"
+    with patch.object(sdk.session, "post", return_value=response(info())) as post:
+        with patch.object(sdk.session, "get") as get:
+            assert sdk.query_order("fixture-trade").trade_id == "fixture-trade"
+    assert post.call_count == 1
+    assert post.call_args.args == ("https://gateway.example/api/v1/pay/info",)
+    assert post.call_args.kwargs["json"] == {"trade_id": "fixture-trade"}
+    get.assert_not_called()
+
+
+def test_explicit_legacy_queries_historical_route():
+    sdk = client("legacy")
     with patch.object(sdk.session, "get", return_value=response({"trade_id": "fixture-trade", "status": 2})) as get:
         assert sdk.query_order("fixture-trade").status == OrderStatus.SUCCESS
     assert get.call_args.args == ("https://gateway.example/pay/check-status/fixture-trade",)
@@ -169,8 +181,9 @@ def test_denial_preserves_business_response_and_never_uses_legacy():
 )
 def test_all_existing_operations_normalize_bad_data(method, body):
     sdk = client("legacy")
-    with patch.object(sdk.session, "post", return_value=response(body)), patch.object(
-        sdk.session, "get", return_value=response(body)
+    with (
+        patch.object(sdk.session, "post", return_value=response(body)),
+        patch.object(sdk.session, "get", return_value=response(body)),
     ):
         with pytest.raises(APIError):
             if method == "create":

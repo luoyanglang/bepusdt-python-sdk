@@ -25,8 +25,10 @@ def created():
     }
 
 
-def sdk():
-    return BEpusdtClient("https://gateway.example", "fixture-token", max_retries=2, retry_delay=0)
+def sdk(query_mode="current"):
+    return BEpusdtClient(
+        "https://gateway.example", "fixture-token", max_retries=2, retry_delay=0, query_mode=query_mode
+    )
 
 
 @pytest.mark.parametrize("field", FIELDS)
@@ -67,7 +69,7 @@ def test_unmodeled_creation_extras_remain_forward_compatible():
 @pytest.mark.parametrize("value", WRONG_TYPES)
 def test_legacy_hash_metadata_cannot_hide_wrong_types(field, value):
     body = {"trade_id": "fixture-trade", "status": 2, field: value}
-    client = sdk()
+    client = sdk("legacy")
     with patch.object(client.session, "get", return_value=Mock(status_code=200, json=lambda: body)) as get:
         with pytest.raises(APIError) as caught:
             client.query_order("fixture-trade")
@@ -87,6 +89,6 @@ def test_legacy_hash_metadata_cannot_hide_wrong_types(field, value):
 )
 def test_legacy_hash_defaults_and_alias_precedence_remain(extra, expected):
     body = dict(trade_id="fixture-trade", status=2, **extra)
-    client = sdk()
+    client = sdk("legacy")
     with patch.object(client.session, "get", return_value=Mock(status_code=200, json=lambda: body)):
         assert client.query_order("fixture-trade").block_transaction_id == expected
