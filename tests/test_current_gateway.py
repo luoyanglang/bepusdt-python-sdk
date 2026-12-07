@@ -181,8 +181,9 @@ def test_denial_preserves_business_response_and_never_uses_legacy():
 )
 def test_all_existing_operations_normalize_bad_data(method, body):
     sdk = client("legacy")
-    with patch.object(sdk.session, "post", return_value=response(body)), patch.object(
-        sdk.session, "get", return_value=response(body)
+    with (
+        patch.object(sdk.session, "post", return_value=response(body)),
+        patch.object(sdk.session, "get", return_value=response(body)),
     ):
         with pytest.raises(APIError):
             if method == "create":
