@@ -26,7 +26,9 @@ def created():
 
 
 def sdk(query_mode="current"):
-    return BEpusdtClient("https://gateway.example", "fixture-token", max_retries=2, retry_delay=0, query_mode=query_mode)
+    return BEpusdtClient(
+        "https://gateway.example", "fixture-token", max_retries=2, retry_delay=0, query_mode=query_mode
+    )
 
 
 @pytest.mark.parametrize("field", FIELDS)
