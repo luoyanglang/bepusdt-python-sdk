@@ -10,11 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.0]
 
 ### Added
+- 新增仅关键字参数 `query_mode`，默认为 `current`；使用 v1.24.0 之前的旧查询路由时，可显式传入 `legacy`。
 - 对齐官方网关 v1.24.4（`8a91be6`）的包装查询响应，保留原有 float 字段并补充精确金额文本、Unix 时间和元数据。
 
 ### Changed
 - Python 最低版本提高到 3.10，CI 覆盖 3.10–3.14，并在各版本校验构建和 wheel 安装。
-- `query_mode` 默认改为 `current`。使用 v1.24.0 之前的旧查询路由时，需显式配置 `legacy`。
+- `query_order()` 默认请求 POST `/api/v1/pay/info`。0.3.15 固定请求 GET `/pay/check-status/{trade_id}`。
 - 移除包级 `TimeoutError` 别名。SDK 超时仍使用 `RequestTimeoutError`。
 
 ### Fixed
