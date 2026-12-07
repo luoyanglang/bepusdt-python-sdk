@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.0]
+## [0.4.0] - 2026-12-08
 
 ### Added
 - 新增仅关键字参数 `query_mode`，默认为 `current`；使用 v1.24.0 之前的旧查询路由时，可显式传入 `legacy`。
