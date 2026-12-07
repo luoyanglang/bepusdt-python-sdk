@@ -39,13 +39,6 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-          TELEGRAM_BODY=$(printf "%s\n" "$BODY" | sed '/^[[:space:]]*$/d' | head -30)
-          {
-            echo "TELEGRAM_BODY<<EOF"
-            printf "%s\n" "$TELEGRAM_BODY"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -134,24 +127,3 @@ jobs:
           body: ${{ steps.changelog.outputs.BODY }}
           draft: false
           prerelease: false
-
-      - name: Notify Telegram Channel
-        uses: appleboy/telegram-action@v1.0.1
-        with:
-          to: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          format: markdown
-          message: |
-            🎉 *BEpusdt Python SDK ${{ github.ref_name }} 发布！*
-
-            📝 更新内容:
-            ${{ steps.changelog.outputs.TELEGRAM_BODY }}
-
-            🔗 [查看详情](https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }})
-
-            💻 安装命令:
-            ```
-            pip install --upgrade bepusdt
-            ```
-
-            📚 https://github.com/${{ github.repository }}
