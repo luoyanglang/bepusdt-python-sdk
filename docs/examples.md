@@ -9,8 +9,7 @@
 from bepusdt import BEpusdtClient, TradeType
 
 client = BEpusdtClient(
-    api_url="https://your-bepusdt-server.com", api_token="your-api-token",
-    query_mode="current"  # aa3bd50；旧 f4bdee1 网关使用 legacy（默认）
+    api_url="https://your-bepusdt-server.com", api_token="your-api-token"
 )
 order = client.create_order(
     order_id="ORDER_001", amount=10.0,
@@ -23,7 +22,8 @@ snapshot = client.query_order(order.trade_id)
 print(snapshot.status, snapshot.expired_at, snapshot.actual_amount_text)
 ```
 
-当前 Info 受付款端指纹约束。访问拒绝不会降级或重试；查询不是签名支付凭据。
+官方 v1.24.4 使用默认的 `current` 查询。v1.24.0 之前仍提供旧查询路由的网关需要显式传入
+`query_mode="legacy"`。当前 Info 受付款端指纹约束。访问拒绝不会降级或重试；查询不是签名支付凭据。
 同一 order_id 可能有多个已知 trade_id，响应丢失后的创建/取消结果可能不确定。
 不能把签名有效、查询成功或传输重试当作“支付成功且只执行一次”。
 
@@ -96,7 +96,7 @@ def payment_notify(request):
 
 ## 通知规则与验收边界
 
-当前 aa3bd50 的 Epusdt 只检查 HTTP 200，忽略正文；拒绝时返回字典并保持 200
+官方 v1.24.4 的 Epusdt 只检查 HTTP 200，忽略正文；拒绝时返回字典并保持 200
 会错误终止成功通知重试。plain ok 是兼容建议，持久接收是商户的应答前提。
 等待通知每 30 秒调度、60 秒缓存抑制；成功重试上限由配置控制（默认 10），
 下一次基于确认时间 + 2^notify_num 分钟。3/6 是 best-effort；4/5 没有对应

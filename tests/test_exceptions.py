@@ -140,19 +140,15 @@ class TestSimpleExceptions:
         assert str(err) == "https required"
 
 
-class TestBackwardCompatAlias:
-    """TimeoutError 向后兼容别名测试"""
+def test_timeout_error_alias_is_removed():
+    with pytest.raises(ImportError, match="TimeoutError"):
+        exec("from bepusdt import TimeoutError", {})
+    assert not hasattr(bepusdt, "TimeoutError")
+    assert "TimeoutError" not in bepusdt.__all__
 
-    def test_timeout_error_alias_exists(self):
-        assert hasattr(bepusdt, "TimeoutError")
 
-    def test_timeout_error_is_request_timeout_error(self):
-        assert bepusdt.TimeoutError is RequestTimeoutError
-
-    def test_timeout_error_catchable_as_request_timeout_error(self):
-        with pytest.raises(RequestTimeoutError):
-            raise bepusdt.TimeoutError("timed out")
-
-    def test_timeout_error_catchable_as_bepusdt_error(self):
-        with pytest.raises(BEpusdtError):
-            raise bepusdt.TimeoutError("timed out")
+def test_request_timeout_error_keeps_hierarchy_and_args():
+    assert RequestTimeoutError.__mro__ == (RequestTimeoutError, BEpusdtError, Exception, BaseException, object)
+    error = RequestTimeoutError("timed out")
+    assert error.args == ("timed out",)
+    assert str(error) == "timed out"

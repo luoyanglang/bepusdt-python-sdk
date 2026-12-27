@@ -51,15 +51,17 @@ pip install bepusdt[qrcode]
 
 ## 🔖 兼容性
 
-- 旧模式 `query_mode="legacy"`（默认）：历史基线 f4bdee1 / v1.23.6，GET `/pay/check-status/{trade_id}`。
-- 新模式 `query_mode="current"`：按官方 aa3bd5097f258cccd5a53baed7211c74733b8332 的 POST `/api/v1/pay/info` 适配；本批是源码和离线契约验证，不是实际数据库、浏览器或链上付款验收。
+- 当前模式 `query_mode="current"`（默认）：网关基线为官方 v1.24.4（`8a91be6`），通过 POST `/api/v1/pay/info` 查询由 SDK 创建的商户订单。
+- 旧模式 `query_mode="legacy"`：仅用于 v1.24.0 之前提供 GET `/pay/check-status/{trade_id}` 的网关，历史基线为 v1.23.6（`f4bdee1`）。
 - 创建、取消的现有方法含义不变；待选收银台创建、方式发现/选择、后台、Epay、MQTT 不在本阶段支持范围。
 - Info 不验商户签名，绑定付款端指纹后可能拒绝服务器读取；不自动探测、降级或绕过访问限制，不能把查询结果作为签名支付凭据。
 - 上游固定/待选零金额、正/零共享钱包及同 ID 跨零重建存在源码限制，尚未验证为安全支付模式。SDK 仍接受已有零金额参数，但本批不承诺这些模式的地址独占、正确归属或完整兼容。
-- SDK 包 metadata 仍允许 Python 3.7+；当前 CI 持续验证 Python 3.8 至
-  3.12。Python 3.7 已进入生命周期末期，最低版本调整会作为兼容性边界单独规划。
+- SDK 要求 Python 3.10 或更高版本，CI 矩阵为 3.10–3.14。Python 3.10 已结束官方维护，出于兼容性保留为 SDK 的最低版本。
 
 ## ⬆️ 从旧版升级
+
+从 0.3.x 升级到 0.4.0 时，请查看 [v0.4.0 迁移指南](CHANGELOG.md#v040-迁移指南)，
+核对 Python 版本、查询模式和超时异常导入。
 
 如果你从 PyPI `0.3.1` 或更早版本升级，建议直接升级到 `0.3.9+`：
 
@@ -141,7 +143,7 @@ client = BEpusdtClient(
 )
 ```
 
-自动重试只覆盖 `NetworkError`、`RequestTimeoutError` / `TimeoutError` 和
+自动重试只覆盖 `NetworkError`、`RequestTimeoutError` 和
 `ServerError`；`ClientError`、`APIError`、`ValidationError` 不会自动重试。
 
 ### 创建订单
@@ -168,13 +170,10 @@ if order.status == OrderStatus.SUCCESS:
 `order.block_transaction_id`；兼容网关如果直接返回 `block_transaction_id`，
 SDK 也会映射到同一属性。
 
-当前网关必须显式配置：
+当前网关使用默认模式：
 
 ```python
-client = BEpusdtClient(
-    api_url="https://your-bepusdt-server.com", api_token="your-api-token",
-    query_mode="current"
-)
+client = BEpusdtClient(api_url="https://your-bepusdt-server.com", api_token="your-api-token")
 order = client.query_order("known-trade-id")
 print(order.expired_at, order.amount_text, order.actual_amount_text)
 ```

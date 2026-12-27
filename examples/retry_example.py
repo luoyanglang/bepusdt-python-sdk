@@ -1,6 +1,6 @@
 """重试机制使用示例"""
 
-from bepusdt import BEpusdtClient, NetworkError, TimeoutError, ServerError
+from bepusdt import BEpusdtClient, NetworkError, RequestTimeoutError, ServerError
 
 # 创建客户端，配置重试参数
 client = BEpusdtClient(
@@ -19,7 +19,7 @@ except NetworkError as e:
     # 网络连接失败（重试后仍失败）
     print(f"❌ 网络连接失败: {e}")
 
-except TimeoutError as e:
+except RequestTimeoutError as e:
     # 请求超时（重试后仍失败）
     print(f"❌ 请求超时: {e}")
 

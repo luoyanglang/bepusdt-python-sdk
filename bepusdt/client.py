@@ -30,7 +30,7 @@ class BEpusdtClient:
         timeout: 请求超时时间（秒），默认 30
         max_retries: 最大重试次数，默认 3
         retry_delay: 重试延迟（秒），默认 1.0
-        query_mode: legacy（默认）或 current；不自动探测/降级
+        query_mode: current（默认）或 legacy；不自动探测/降级
 
     Example:
         >>> client = BEpusdtClient(
@@ -53,7 +53,7 @@ class BEpusdtClient:
         max_retries: int = 3,
         retry_delay: float = 1.0,
         *,
-        query_mode: str = "legacy",
+        query_mode: str = "current",
     ):
         if not api_url.startswith("https://"):
             raise ValidationError(f"api_url 必须使用 HTTPS 协议（以 https:// 开头），当前值: {api_url!r}")

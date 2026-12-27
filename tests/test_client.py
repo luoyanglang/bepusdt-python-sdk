@@ -13,7 +13,7 @@ class TestBEpusdtClient:
 
     def setup_method(self):
         """测试前准备"""
-        self.client = BEpusdtClient(api_url="https://test.example.com", api_token="test_token")
+        self.client = BEpusdtClient(api_url="https://test.example.com", api_token="test_token", query_mode="legacy")
 
     def test_client_init(self):
         """测试客户端初始化"""
@@ -351,8 +351,8 @@ class TestBEpusdtClient:
         assert captured.out == "", "初始化不应产生任何 stdout 输出"
 
 
-class TestRequestTimeoutErrorRename:
-    """测试 RequestTimeoutError 重命名及向后兼容别名"""
+class TestRequestTimeoutError:
+    """测试 RequestTimeoutError 的公开契约"""
 
     def test_request_timeout_error_exported(self):
         """RequestTimeoutError 应可从顶层包导入"""
@@ -360,20 +360,6 @@ class TestRequestTimeoutErrorRename:
         from bepusdt.exceptions import RequestTimeoutError as ExcRequestTimeoutError
 
         assert RequestTimeoutError is ExcRequestTimeoutError
-
-    def test_timeout_error_alias_is_request_timeout_error(self):
-        """TimeoutError 别名应指向 RequestTimeoutError（向后兼容）"""
-        from bepusdt import TimeoutError as SDKTimeoutError, RequestTimeoutError
-
-        assert SDKTimeoutError is RequestTimeoutError
-
-    def test_timeout_error_alias_does_not_shadow_builtin(self):
-        """bepusdt.exceptions 中不应再有遮盖内置 TimeoutError 的类"""
-        import builtins
-        import bepusdt.exceptions as exc
-
-        # exceptions 模块不再直接定义 TimeoutError
-        assert not hasattr(exc, "TimeoutError") or exc.TimeoutError is not builtins.TimeoutError
 
     def test_request_timeout_error_is_bepusdt_error(self):
         """RequestTimeoutError 应继承自 BEpusdtError"""
@@ -444,6 +430,7 @@ class TestHTTPExceptionPaths:
             api_url="https://test.example.com",
             api_token="test_token",
             max_retries=0,
+            query_mode="legacy",
         )
 
     def _mock_response(self, status_code: int, json_data=None, raise_json=False):
