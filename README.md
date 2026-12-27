@@ -1,4 +1,4 @@
-**❗️声明：本 SDK 为 BEpusdt 支付网关的非官方 Python 客户端库，仅供学习研究使用。使用本项目请遵守当地法律法规，任何违法违规使用产生的后果由使用者自行承担。**
+*❗️声明：本 SDK 为 BEpusdt 支付网关的非官方 Python 客户端库，仅供学习研究使用。使用本项目请遵守当地法律法规，任何违法违规使用产生的后果由使用者自行承担。**
 
 ---
 
@@ -200,7 +200,7 @@ def notify():
         if not store.accept(data):
             return "fail", 400
     except Exception:
-        return "fail", 503
+        return "fail",503
     return "ok", 200
 ```
 
@@ -234,16 +234,22 @@ data_uri = order.get_qrcode_data_uri()
 
 ## 🏝️ 交流反馈
 
-- 💬 Telegram: [@luoyanglang](https://t.me/luoyanglang)
-- 📝 [提交 Issue](https://github.com/luoyanglang/bepusdt-python-sdk/issues)
+- 💬 Telegramt.me/lucrative01
 - 🔗 [BEpusdt 官方群组](https://t.me/BEpusdtChat)
 
-## 🙏 感谢
 
-- [BEpusdt](https://github.com/v03413/bepusdt) - 优秀的 USDT 支付网关
-- [Epusdt](https://github.com/assimon/epusdt) - BEpusdt 的前身
+## 🔗 相关链接💵 支持所有支付方式 💫 快速高效的服务 ⚡️ 支付宝、微信支付二维码、信用卡/借记卡Alipay, QR code WeChat Pay
 
-## 🔗 相关链接
+
+金额低于 1000 元
+
+☄ 接受小额交易（50 元及以上）☄👉 请自行付款。
+
+保证合法安全。加我好友以便长期联系。直接与我交易 🤝🪐
+
+湖北地区的客户，我们可以安排见面交易 🫯
+
+联系方式：@lucrative01
 
 - 🏠 [BEpusdt 官方](https://github.com/v03413/bepusdt)
 - 📦 [PyPI 页面](https://pypi.org/project/bepusdt/)

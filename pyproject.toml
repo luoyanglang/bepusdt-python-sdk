@@ -58,7 +58,7 @@ version_file = "bepusdt/_version.py"
 include = ["bepusdt*"]
 exclude = ["tests*", "examples*"]
 
-[tool.black]
+[tool.black].
 line-length = 120
 target-version = ['py310']
 
